@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Politician Workspace | VoteChain</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/home" class="nav-logo">
+            <span>VoteChain</span>
+        </a>
+        <div class="nav-links">
+            <a href="/home">Home</a>
+            <a href="/dashboard">Global Results</a>
+        </div>
+        <button onclick="logout()" class="nav-btn" style="background: var(--error);">Logout</button>
+    </nav>
+
+    <div class="cube"></div>
+
+    <div class="container">
+        <header>
+            <h1>Politician Workspace</h1>
+            <p>Register as an official candidate and manage your election profile.</p>
+        </header>
+
+        <main style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+            <!-- Registration Form -->
+            <section class="glass" style="padding: 2rem;">
+                <h2>Register as Candidate</h2>
+                <form id="regCandidateForm">
+                    <div class="input-group">
+                        <label for="cName">Full Name</label>
+                        <input type="text" id="cName" required placeholder="Display Name">
+                    </div>
+                    <div class="input-group">
+                        <label for="cParty">Party Name</label>
+                        <input type="text" id="cParty" required placeholder="Political Party">
+                    </div>
+                    <div class="input-group">
+                        <label>Choose Party Symbol</label>
+                        <div class="candidates" style="grid-template-columns: repeat(4, 1fr); gap: 0.5rem; margin-top: 0.5rem;">
+                             <label class="candidate-card" style="padding: 0.5rem; margin: 0;">
+                                <input type="radio" name="symbol" value="lotus" required>
+                                <img src="https://img.icons8.com/color/48/lotus.png" alt="lotus">
+                             </label>
+                             <label class="candidate-card" style="padding: 0.5rem; margin: 0;">
+                                <input type="radio" name="symbol" value="hand" required>
+                                <img src="https://img.icons8.com/color/48/hand.png" alt="hand">
+                             </label>
+                             <label class="candidate-card" style="padding: 0.5rem; margin: 0;">
+                                <input type="radio" name="symbol" value="broom" required>
+                                <img src="https://img.icons8.com/color/48/broom.png" alt="broom">
+                             </label>
+                             <label class="candidate-card" style="padding: 0.5rem; margin: 0;">
+                                <input type="radio" name="symbol" value="elephant" required>
+                                <img src="https://img.icons8.com/color/48/elephant.png" alt="elephant">
+                             </label>
+                        </div>
+                    </div>
+                    <button type="submit" class="glow-on-hover">Register My Candidacy</button>
+                    <div id="regMsg" class="message"></div>
+                </form>
+            </section>
+
+            <!-- Status Panel -->
+            <section class="glass" style="padding: 2rem;">
+                <h2>Current Candidates</h2>
+                <div id="candidateList" style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1rem;">
+                    <!-- Injected via JS -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // Auth Check
+        const user = JSON.parse(localStorage.getItem('user'));
+        if (!user || user.role !== 'Politician') {
+            window.location.href = '/login';
+        }
+
+        function logout() {
+            localStorage.removeItem('user');
+            window.location.href = '/home';
+        }
+
+        async function loadCandidates() {
+            const res = await fetch('/api/candidates');
+            const data = await res.json();
+            const list = document.getElementById('candidateList');
+            list.innerHTML = data.length === 0 ? '<p>No candidates registered yet.</p>' : '';
+            data.forEach(c => {
+                const div = document.createElement('div');
+                div.className = 'glass';
+                div.style.padding = '1rem';
+                div.style.display = 'flex';
+                div.style.alignItems = 'center';
+                div.style.gap = '1rem';
+                div.innerHTML = `
+                    <img src="https://img.icons8.com/color/48/${c.symbol}.png" width="32">
+                    <div>
+                        <strong>${c.name}</strong><br>
+                        <small>${c.party}</small>
+                    </div>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        document.getElementById('regCandidateForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                name: document.getElementById('cName').value,
+                party: document.getElementById('cParty').value,
+                symbol: document.querySelector('input[name="symbol"]:checked').value
+            };
+            const msg = document.getElementById('regMsg');
+            
+            try {
+                const res = await fetch('/api/registerCandidate', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+                const result = await res.json();
+                if (res.ok) {
+                    msg.textContent = result.message;
+                    msg.className = "message success";
+                    loadCandidates();
+                    e.target.reset();
+                }
+            } catch (err) { msg.textContent = "Error"; msg.className = "message error"; }
+        });
+
+        loadCandidates();
+    </script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voter Dashboard | VoteChain</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script>
+        // Inline Auth Check
+        const user = JSON.parse(localStorage.getItem('user'));
+        if (!user || user.role !== 'Voter') {
+            window.location.href = '/login';
+        }
+    </script>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/home" class="nav-logo">
+            <span>VoteChain</span>
+        </a>
+        <div class="nav-links">
+            <a href="/home">Home</a>
+            <a href="/services">Services</a>
+            <a href="/contact">Contact</a>
+        </div>
+        <div style="display: flex; gap: 1rem; align-items: center;">
+            <span id="welcomeUser" style="color: var(--accent); font-weight: 600;"></span>
+            <button onclick="logout()" class="nav-btn" style="background: var(--error);">Logout</button>
+        </div>
+    </nav>
+
+    <div class="cube"></div>
+    <div class="cube"></div>
+
+    <div class="container">
+        <header>
+            <h1>Voting Dashboard</h1>
+            <p>Securely authenticate and cast your cryptographic ballot.</p>
+        </header>
+
+        <main>
+            <section class="voting-panel glass">
+                <h2 id="stepTitle">Step 1: Identity Verification</h2>
+                
+                <!-- STEP 1: Aadhar + Voter ID -->
+                <form id="step1Form" class="wizard-step active">
+                    <p class="description">Securely link your credentials with UIDAI and the Election Commission database.</p>
+                    <div class="input-group">
+                        <label for="voterId">Voter ID (Govt. ID)</label>
+                        <input type="text" id="voterId" required placeholder="Enter unique Voter ID...">
+                    </div>
+                    <div class="input-group">
+                        <label for="aadharNo">Aadhar Number</label>
+                        <input type="text" id="aadharNo" required placeholder="12-Digit Aadhar Number...">
+                    </div>
+                    <button type="submit" class="glow-on-hover">Verify & Send OTP</button>
+                    <div class="message error" id="step1Error"></div>
+                </form>
+
+                <!-- STEP 2: OTP -->
+                <form id="step2Form" class="wizard-step hidden">
+                    <p class="description">Enter the 6-digit OTP sent to your registered mobile number.</p>
+                    <div class="input-group">
+                        <label for="otpCode">One Time Password (OTP)</label>
+                        <input type="text" id="otpCode" required placeholder="******" maxlength="6">
+                        <small>Hint: Use 123456</small>
+                    </div>
+                    <button type="submit" class="glow-on-hover">Authenticate OTP</button>
+                    <div class="message error" id="step2Error"></div>
+                </form>
+
+                <!-- STEP 3: Biometrics -->
+                <form id="step3Form" class="wizard-step hidden">
+                    <p class="description">Please perform Facial or Fingerprint verification to prove liveness.</p>
+                    <div class="biometric-scanner">
+                        <div class="scan-area">
+                            <div class="scan-line"></div>
+                            <img src="https://img.icons8.com/ios/100/ffffff/fingerprint.png" alt="Fingerprint" class="scan-icon fingerprint hidden">
+                            <img src="https://img.icons8.com/ios/100/ffffff/face-id.png" alt="Face ID" class="scan-icon face active">
+                        </div>
+                        <div class="scan-options">
+                            <label><input type="radio" name="scanType" value="face" checked> Facial</label>
+                            <label><input type="radio" name="scanType" value="fingerprint"> Fingerprint</label>
+                        </div>
+                    </div>
+                    <button type="submit" class="glow-on-hover" id="startScanBtn">Start Scan</button>
+                    <div class="message" id="step3Message"></div>
+                </form>
+
+                <!-- STEP 4: Ballot -->
+                <form id="step4Form" class="wizard-step hidden">
+                    <p class="description">Authentication Successful! You may now cast your vote.</p>
+                    <div id="candidateBallot" class="candidates">
+                        <!-- Dynamically injected from script.js -->
+                         <p style="text-align: center; width: 100%;">Loading candidates...</p>
+                    </div>
+                    <button type="submit" id="submitVote" class="glow-on-hover">Secure My Vote</button>
+                    <div id="voteMessage" class="message"></div>
+                </form>
+            </section>
+
+            <section class="info-panels">
+                <div class="live-results glass">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <h2>Live Results</h2>
+                        <div id="winnerBadge" class="badge hidden">WINNER: ---</div>
+                    </div>
+                    <ul id="resultsList">
+                        <li>Loading results...</li>
+                    </ul>
+                </div>
+
+                <div class="blockchain-viewer glass">
+                    <h2>Blockchain Explorer</h2>
+                    <button id="refreshChain" class="btn-secondary">Refresh Chain</button>
+                    <div class="chain-container" id="chainList">
+                        <!-- Blocks will be injected here -->
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        function logout() {
+            localStorage.removeItem('user');
+            window.location.href = '/home';
+        }
+        if (user) {
+            document.getElementById('welcomeUser').textContent = "Welcome, " + user.username;
+        }
+    </script>
+</body>
+</html>

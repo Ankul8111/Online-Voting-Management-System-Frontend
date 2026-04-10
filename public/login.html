@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | VoteChain</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/home" class="nav-logo">
+            <span>VoteChain</span>
+        </a>
+        <div class="nav-links">
+            <a href="/home">Home</a>
+            <a href="/signup" class="nav-btn">Sign Up</a>
+        </div>
+    </nav>
+
+    <div class="cube"></div>
+    <div class="cube"></div>
+
+    <div class="container" style="max-width: 500px; margin-top: 100px;">
+        <div class="glass" style="padding: 3rem; text-align: center;">
+            <h1 style="margin-bottom: 2rem;">Welcome Back</h1>
+            <form id="loginForm">
+                <div class="input-group">
+                    <label>Login As</label>
+                    <div style="display: flex; gap: 1rem; margin-top: 0.5rem;">
+                        <label style="flex: 1; border: 1px solid var(--primary); padding: 0.5rem; border-radius: 8px; cursor: pointer;">
+                            <input type="radio" name="role" value="Voter" checked> Voter
+                        </label>
+                        <label style="flex: 1; border: 1px solid var(--primary); padding: 0.5rem; border-radius: 8px; cursor: pointer;">
+                            <input type="radio" name="role" value="Politician"> Politician
+                        </label>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" required placeholder="Enter username">
+                </div>
+                <div class="input-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" required placeholder="Enter password">
+                </div>
+                <button type="submit" class="glow-on-hover">Access Dashboard</button>
+                <div id="loginMsg" class="message"></div>
+                <p style="margin-top: 1.5rem; color: var(--text-light);">
+                    New here? <a href="/signup" style="color: var(--accent);">Sign Up</a>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const msg = document.getElementById('loginMsg');
+            const role = document.querySelector('input[name="role"]:checked').value;
+            const data = {
+                username: document.getElementById('username').value,
+                password: document.getElementById('password').value,
+                role: role
+            };
+
+            try {
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+                const result = await res.json();
+                if (res.ok) {
+                    // Store session data
+                    localStorage.setItem('user', JSON.stringify(result));
+                    msg.textContent = "Login successful! Redirecting...";
+                    msg.className = "message success";
+                    
+                    const target = role === 'Politician' ? '/politician' : '/dashboard';
+                    setTimeout(() => window.location.href = target, 1500);
+                } else {
+                    msg.textContent = result.message;
+                    msg.className = "message error";
+                }
+            } catch (err) {
+                msg.textContent = "Server Error";
+                msg.className = "message error";
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Services | VoteChain</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/home" class="nav-logo">
+            <span>VoteChain</span>
+        </a>
+        <div class="nav-links">
+            <a href="/home">Home</a>
+            <a href="/services" class="active">Services</a>
+            <a href="/contact">Contact</a>
+        </div>
+        <a href="/dashboard" class="nav-btn">Launch Dashboard</a>
+    </nav>
+
+    <div class="cube"></div>
+    <div class="cube"></div>
+
+    <div class="container">
+        <header>
+            <h1>Our Solutions</h1>
+            <p>Flexible and secure voting systems tailored for every organization.</p>
+        </header>
+
+        <main style="display: flex; flex-direction: column; gap: 4rem;">
+            <section class="glass" style="display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center;">
+                <div>
+                    <h2 style="border-bottom: none; color: var(--accent); font-size: 2.2rem;">Government Elections</h2>
+                    <p style="color: var(--text-main); font-size: 1.1rem; margin-bottom: 2rem;">Our flagship solution for national and regional elections. Features Aadhar linkage, biometric verification, and decentralized tallying nodes to ensure 0% fraud and 100% transparency.</p>
+                    <ul style="list-style: none; color: var(--text-light); line-height: 2;">
+                        <li>✓ UIDAI Database Integration</li>
+                        <li>✓ Forensic Level Audit Logs</li>
+                        <li>✓ Zero-Knowledge Proof Encryption</li>
+                    </ul>
+                </div>
+                <div style="background: rgba(0,0,0,0.3); border-radius: 20px; padding: 2rem; text-align: center;">
+                    <img src="https://img.icons8.com/wired/100/ff9e00/government.png" alt="gov">
+                </div>
+            </section>
+
+            <section class="glass" style="display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center;">
+                <div style="background: rgba(0,0,0,0.3); border-radius: 20px; padding: 2rem; text-align: center;">
+                    <img src="https://img.icons8.com/wired/100/9d4edd/company.png" alt="gov">
+                </div>
+                <div>
+                    <h2 style="border-bottom: none; color: var(--primary); font-size: 2.2rem;">Corporate Governance</h2>
+                    <p style="color: var(--text-main); font-size: 1.1rem; margin-bottom: 2rem;">Perfect for annual general meetings, board member elections, and employee sentiment analysis. Fast, secure, and fully auditable.</p>
+                    <ul style="list-style: none; color: var(--text-light); line-height: 2;">
+                        <li>✓ SSO (Okta/Azure) Integration</li>
+                        <li>✓ Weighted Voting for Shareholders</li>
+                        <li>✓ Instant Result Generation</li>
+                    </ul>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

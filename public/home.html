@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoteChain | Future of secure voting</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/home" class="nav-logo">
+            <span>VoteChain</span>
+        </a>
+        <div class="nav-links">
+            <a href="/home" class="active">Home</a>
+            <a href="/services">Services</a>
+            <a href="/contact">Contact</a>
+        </div>
+        <div style="display: flex; gap: 1rem;">
+            <a href="/login" class="nav-btn" style="background: transparent; border: 1px solid var(--primary);">Login</a>
+            <a href="/signup" class="nav-btn">Sign Up</a>
+        </div>
+    </nav>
+
+    <div class="cube"></div>
+    <div class="cube"></div>
+    <div class="cube"></div>
+
+    <div class="container mobile-padding">
+        <section class="hero">
+            <h1>Revolutionizing Democracy with <span style="color: var(--accent);">Blockchain</span></h1>
+            <p>Experience the world's most secure, transparent, and immutable digital voting system. Powered by cryptographic verification and real-time blockchain tracking.</p>
+            <div style="display: flex; gap: 1.5rem; justify-content: center;">
+                <a href="/dashboard" class="glow-on-hover" style="width: auto; padding: 0 2.5rem; text-decoration: none; line-height: 50px;">Start Voting Now</a>
+                <a href="/services" class="btn-secondary" style="float: none; margin-top: 0; line-height: 35px; height: 50px; padding: 0 2rem; display: flex; align-items: center;">Learn More</a>
+            </div>
+        </section>
+
+        <section class="features-grid">
+            <div class="feature-card glass">
+                <img src="https://img.icons8.com/wired/64/e0aaff/blockchain.png" alt="security">
+                <h3>Immutable Ledger</h3>
+                <p>Every vote is stored as a cryptographic block, making it impossible to alter or delete once cast.</p>
+            </div>
+            <div class="feature-card glass">
+                <img src="https://img.icons8.com/wired/64/e0aaff/biometric-identification.png" alt="biometrics">
+                <h3>Multi-Stage Verification</h3>
+                <p>Advanced OTP and biometric liveness checks ensure that only legitimate voters can access the ballot.</p>
+            </div>
+            <div class="feature-card glass">
+                <img src="https://img.icons8.com/wired/64/e0aaff/checked.png" alt="results">
+                <h3>Real-time Results</h3>
+                <p>Monitor election progress in real-time with our transparent blockchain explorer and live tally system.</p>
+            </div>
+        </section>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
