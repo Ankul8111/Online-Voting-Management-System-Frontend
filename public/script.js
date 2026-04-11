@@ -210,34 +210,79 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (e) { console.error(e); }
     }
 
+    // --- Results Publication (Politician) ---
+    const publishResultsBtn = document.getElementById('publishResultsBtn');
+    if (publishResultsBtn) {
+        publishResultsBtn.addEventListener('click', async () => {
+            if (!confirm("Are you sure you want to publish the final voting results officially? This action cannot be undone.")) return;
+            try {
+                const res = await fetch('/api/publishResults', { method: 'POST' });
+                const result = await res.json();
+                alert(result.message);
+                publishResultsBtn.disabled = true;
+                publishResultsBtn.style.opacity = "0.5";
+                publishResultsBtn.textContent = "Results Published";
+            } catch (e) { alert("Error publishing results."); }
+        });
+    }
+
     async function fetchResults() {
         if (!resultsList) return;
         try {
             const response = await fetch('/api/results');
             const data = await response.json();
-            resultsList.innerHTML = '';
-            const totalVotes = Object.values(data).reduce((a, b) => (typeof b === 'number' ? a + b : a), 0);
+            
+            if (!data.published) {
+                resultsList.innerHTML = `
+                    <li style="background: rgba(255,255,255,0.05); border: 1px dashed rgba(255,255,255,0.2); padding: 2rem; flex-direction: column; text-align: center;">
+                        <img src="https://img.icons8.com/wired/64/e0aaff/locked-with-key.png" style="width: 48px; margin-bottom: 1rem; opacity: 0.5;">
+                        <p style="color: var(--text-light); font-size: 0.9rem;">Results are currently <b>Pending Publication</b>.</p>
+                        <small style="display: block; margin-top: 0.5rem; opacity: 0.6;">Check back once the election officials have verified the final counts.</small>
+                    </li>`;
+                if (winnerBadge) winnerBadge.classList.add('hidden');
+                return;
+            }
 
-            if (Object.keys(data).length === 0) {
+            const results = data.results;
+            resultsList.innerHTML = '';
+            const totalVotes = Object.values(results).reduce((a, b) => (typeof b === 'number' ? a + b : a), 0);
+
+            if (Object.keys(results).length === 0) {
                 resultsList.innerHTML = '<li>No votes cast yet.</li>';
                 return;
             }
 
             let winner = { name: '', count: -1 };
+            
+            // Get candidates mapping for party info
+            const candRes = await fetch('/api/candidates');
+            const candidates = await candRes.json();
+            const getParty = (name) => {
+                const c = candidates.find(x => x.name === name);
+                return c ? c.party : "Independent";
+            };
 
-            for (const [candidate, count] of Object.entries(data)) {
+            for (const [candidate, count] of Object.entries(results)) {
                 if(candidate === 'Genesis') continue;
                 if(count > winner.count) winner = { name: candidate, count };
 
                 const percentage = totalVotes === 0 ? 0 : Math.round((count / totalVotes) * 100);
                 const li = document.createElement('li');
-                li.innerHTML = `<span><b>${candidate}</b></span><span>${count} votes (${percentage}%)</span>`;
+                const party = getParty(candidate);
+                
+                li.innerHTML = `
+                    <div style="flex: 1;">
+                        <b>${candidate}</b> <small style="opacity: 0.7;">(${party})</small>
+                    </div>
+                    <span>${count} votes (${percentage}%)</span>
+                `;
                 li.style.background = `linear-gradient(90deg, rgba(157, 78, 221, 0.2) ${percentage}%, transparent ${percentage}%)`;
                 resultsList.appendChild(li);
             }
 
             if (winnerBadge && winner.count > 0) {
-                winnerBadge.textContent = "WINNER: " + winner.name;
+                const winnerParty = getParty(winner.name);
+                winnerBadge.innerHTML = `🏆 WINNER: <span>${winner.name}</span> <small>(${winnerParty})</small>`;
                 winnerBadge.classList.remove('hidden');
             }
 
